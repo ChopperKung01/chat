@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Home - Social Web</title>
+<style>
+  /* Reset */
+  * {
+    margin: 0; padding: 0; box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #333;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Container */
+  .container {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background: #4c51bf;
+    width: 280px;
+    color: white;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    animation: slideInLeft 0.6s ease forwards;
+  }
+
+  .sidebar h2 {
+    font-weight: 700;
+    font-size: 1.7rem;
+    margin-bottom: 15px;
+    text-align: center;
+    letter-spacing: 1.1px;
+  }
+
+  .nav-btn {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 1.15rem;
+    padding: 12px 20px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .nav-btn:hover, .nav-btn.active {
+    background: #6c7ae0;
+  }
+
+  /* Main area */
+  .main-content {
+    flex-grow: 1;
+    background: #f3f4f6;
+    padding: 30px 40px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  /* Profile on top right */
+  .top-right-profile {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: white;
+    padding: 8px 12px;
+    border-radius: 30px;
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.25);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 250px;
+    cursor: default;
+    animation: fadeIn 1s ease forwards;
+  }
+
+  .top-right-profile img {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 4px solid #6366f1;
+    object-fit: cover;
+    filter: drop-shadow(0 0 6px #7c3aed);
+    transition: transform 0.3s ease;
+  }
+  .top-right-profile img:hover {
+    transform: scale(1.15);
+  }
+
+  .top-right-profile .username {
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: #4f46e5;
+    text-shadow: 0 0 6px #7c3aed;
+  }
+
+  /* Content areas */
+  .content-area {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding-top: 10px;
+  }
+
+  /* Post UI */
+  .post-box {
+    background: white;
+    border-radius: 22px;
+    padding: 20px 24px;
+    box-shadow: 0 4px 22px rgba(99, 102, 241, 0.15);
+    margin-bottom: 30px;
+    animation: fadeInUp 0.8s ease forwards;
+  }
+
+  .post-box textarea {
+    width: 100%;
+    min-height: 80px;
+    border-radius: 16px;
+    border: 2px solid #c7d2fe;
+    padding: 14px 18px;
+    resize: none;
+    font-size: 1rem;
+    font-family: inherit;
+    transition: border-color 0.3s ease;
+  }
+  .post-box textarea:focus {
+    border-color: #6366f1;
+    outline: none;
+  }
+
+  .post-box input[type="file"] {
+    margin-top: 12px;
+    cursor: pointer;
+  }
+
+  .post-actions {
+    margin-top: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .post-btn {
+    background: #6366f1;
+    color: white;
+    border: none;
+    font-weight: 700;
+    padding: 10px 20px;
+    border-radius: 18px;
+    cursor: pointer;
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.5);
+    transition: background-color 0.3s ease;
+  }
+  .post-btn:hover {
+    background: #4f46e5;
+  }
+
+  /* Posts list */
+  .posts-list {
+    max-height: 450px;
+    overflow-y: auto;
+  }
+
+  /* Single post */
+  .post-item {
+    background: white;
+    border-radius: 22px;
+    box-shadow: 0 6px 18px rgba(99, 102, 241, 0.12);
+    padding: 18px 22px;
+    margin-bottom: 18px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    animation: fadeInUp 0.6s ease forwards;
+    position: relative;
+  }
+
+  .post-profile-pic {
+    flex-shrink: 0;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 4px solid #7c3aed;
+    overflow: hidden;
+    filter: drop-shadow(0 0 8px #a78bfa);
+    transition: transform 0.3s ease;
+    cursor: pointer;
+  }
+  .post-profile-pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .post-profile-pic:hover {
+    transform: scale(1.12);
+  }
+
+  .post-content {
+    flex-grow: 1;
+  }
+
+  .post-username {
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: #5b21b6;
+    margin-bottom: 6px;
+    text-shadow: 0 0 4px #7c3aed;
+  }
+
+  .post-text {
+    font-size: 1rem;
+    color: #333;
+    line-height: 1.4;
+    white-space: pre-wrap;
+  }
+
+  .post-img {
+    margin-top: 12px;
+    max-width: 100%;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(124, 58, 237, 0.3);
+  }
+
+  .post-delete-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: #ef4444;
+    border: none;
+    color: white;
+    font-weight: 700;
+    border-radius: 16px;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  .post-delete-btn:hover {
+    background: #b91c1c;
+  }
+
+  /* Chat UI */
+  .chat-area {
+    display: flex;
+    height: 100%;
+    gap: 12px;
+    animation: fadeInRight 0.6s ease forwards;
+  }
+
+  .friends-list {
+    width: 240px;
+    background: white;
+    border-radius: 22px;
+    box-shadow: 0 4px 30px rgba(124, 58, 237, 0.15);
+    overflow-y: auto;
+  }
+
+  .friend-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    cursor: pointer;
+    border-radius: 18px;
+    transition: background-color 0.3s ease;
+    position: relative;
+  }
+  .friend-item:hover {
+    background: #ede9fe;
+  }
+  .friend-item.active {
+    background: #c4b5fd;
+  }
+
+  .friend-pic {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 3px solid #7c3aed;
+    overflow: hidden;
+    filter: drop-shadow(0 0 8px #a78bfa);
+    transition: transform 0.3s ease;
+  }
+  .friend-pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .friend-pic:hover {
+    transform: scale(1.1);
+  }
+
+  .friend-name {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #4c1d95;
+  }
+
+  .chat-window {
+    flex-grow: 1;
+    background: white;
+    border-radius: 22px;
+    box-shadow: 0 4px 30px rgba(124, 58, 237, 0.15);
+    padding: 20px 26px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .chat-header {
+    font-weight: 700;
+    font-size: 1.3rem;
+    color: #5b21b6;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #a78bfa;
+    padding-bottom: 6px;
+  }
+
+  .chat-messages {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding-right: 10px;
+  }
+
+  .chat-message {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 14px;
+    align-items: flex-start;
+    position: relative;
+  }
+  .chat-message.from-me {
+    flex-direction: row-reverse;
+  }
+
+  .chat-pic {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 4px solid #7c3aed;
+    overflow: hidden;
+    filter: drop-shadow(0 0 9px #a78bfa);
+    flex-shrink: 0;
+    transition: transform 0.3s ease;
+  }
+  .chat-pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .chat-pic:hover {
+    transform: scale(1.15);
+  }
+
+  .chat-bubble {
+    max-width: 70%;
+    padding: 14px 22px;
+    border-radius: 22px;
+    font-size: 1rem;
+    line-height: 1.4;
+    user-select: text;
+    word-wrap: break-word;
+    box-shadow: 0 2px 14px rgba(124, 58, 237, 0.15);
+    position: relative;
+  }
+  .chat-message.from-me .chat-bubble {
+    background: #7c3aed;
+    color: white;
+    border-bottom-right-radius: 0;
+  }
+  .chat-message.from-friend .chat-bubble {
+    background: #ede9fe;
+    color: #4c1d95;
+    border-bottom-left-radius: 0;
+  }
+
+  .delete-msg-btn {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    font-size: 0.9rem;
+    color: #ef4444;
+    cursor: pointer;
+    user-select: none;
+    display: none;
+  }
+  .chat-message:hover .delete-msg-btn {
+    display: block;
+  }
+
+  /* Chat input */
+  .chat-input-area {
+    margin-top: 12px;
+    display: flex;
+    gap: 12px;
+  }
+  .chat-input-area input[type="text"] {
+    flex-grow: 1;
+    padding: 12px 16px;
+    border-radius: 24px;
+    border: 2px solid #c7d2fe;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.3s ease;
+  }
+  .chat-input-area input[type="text"]:focus {
+    border-color: #7c3aed;
+  }
+  .chat-input-area button {
+    background: #7c3aed;
+    border: none;
+    color: white;
+    font-weight: 700;
+    padding: 12px 24px;
+    border-radius: 24px;
+    cursor: pointer;
+    box-shadow: 0 0 18px rgba(124, 58, 237, 0.6);
+    transition: background-color 0.3s ease;
+  }
+  .chat-input-area button:hover {
+    background: #5b21b6;
+  }
+
+  /* Profile settings */
+  .settings-area {
+    background: white;
+    border-radius: 22px;
+    padding: 24px 30px;
+    box-shadow: 0 6px 30px rgba(124, 58, 237, 0.2);
+    animation: fadeInUp 0.8s ease forwards;
+    overflow-y: auto;
+    max-height: 600px;
+  }
+
+  .settings-area h3 {
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: #5b21b6;
+    margin-bottom: 20px;
+    text-align: center;
+    text-shadow: 0 0 8px #a78bfa;
+  }
+
+  /* Profile image with frame */
+  .profile-frame {
+    position: relative;
+    width: 130px;
+    height: 130px;
+    margin: 0 auto 20px;
+    cursor: pointer;
+  }
+  .profile-frame img {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 18px #7c3aed;
+    border: 6px solid #8b5cf6;
+    transition: transform 0.3s ease;
+  }
+  .profile-frame:hover img {
+    transform: scale(1.1);
+  }
+
+  /* Profile frame decorative wings */
+  .profile-frame::before, .profile-frame::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 60px;
+    height: 90px;
+    background: radial-gradient(ellipse at center, #a78bfa 0%, transparent 70%);
+    opacity: 0.4;
+    transform: translateY(-50%);
+    border-radius: 50% 50% 50% 50% / 100% 100% 0 0;
+    filter: drop-shadow(0 0 12px #a78bfa);
+    transition: opacity 0.3s ease;
+  }
+  .profile-frame::before {
+    left: -40px;
+    transform-origin: center right;
+    transform: rotate(-20deg) translateY(-50%);
+  }
+  .profile-frame::after {
+    right: -40px;
+    transform-origin: center left;
+    transform: rotate(20deg) translateY(-50%);
+  }
+  .profile-frame:hover::before,
+  .profile-frame:hover::after {
+    opacity: 0.7;
+  }
+
+  /* File input custom button */
+  .file-input-wrapper {
+    position: relative;
+    overflow: hidden;
+    display: inline-block;
+  }
+  .file-input-wrapper input[type=file] {
+    font-size: 100px;
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .btn-file {
+    border: 2px solid #7c3aed;
+    background: #ede9fe;
+    color: #5b21b6;
+    padding: 8px 22px;
+    font-weight: 700;
+    border-radius: 24px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    display: inline-block;
+  }
+  .btn-file:hover {
+    background-color: #c4b5fd;
+  }
+
+  /* Name input */
+  .input-group {
+    margin: 18px 0 28px;
+  }
+  .input-group label {
+    font-weight: 700;
+    color: #5b21b6;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .input-group input[type="text"] {
+    width: 100%;
+    border-radius: 18px;
+    padding: 12px 16px;
+    border: 2px solid #c7d2fe;
+    font-size: 1.1rem;
+    transition: border-color 0.3s ease;
+  }
+  .input-group input[type="text"]:focus {
+    border-color: #7c3aed;
+    outline: none;
+  }
+
+  /* Frame selector */
+  .frame-options {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+  .frame-option {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    border: 4px solid transparent;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 14px rgba(124, 58, 237, 0.3);
+    background-size: cover;
+    background-position: center;
+  }
+  .frame-option:hover {
+    border-color: #7c3aed;
+    box-shadow: 0 0 25px #7c3aed;
+    transform: scale(1.15);
+  }
+  .frame-option.selected {
+    border-color: #7c3aed;
+    box-shadow: 0 0 40px #7c3aed;
+  }
+
+  /* Animations */
+  @keyframes slideInLeft {
+    from {opacity: 0; transform: translateX(-50px);}
+    to {opacity: 1; transform: translateX(0);}
+  }
+  @keyframes fadeIn {
+    from {opacity: 0;}
+    to {opacity: 1;}
+  }
+  @keyframes fadeInUp {
+    from {opacity: 0; transform: translateY(25px);}
+    to {opacity: 1; transform: translateY(0);}
+  }
+  @keyframes fadeInRight {
+    from {opacity: 0; transform: translateX(50px);}
+    to {opacity: 1; transform: translateX(0);}
+  }
+</style>
+</head>
+<body>
+
+<!-- Profile top-right -->
+<div class="top-right-profile" title="โปรไฟล์ของคุณ">
+  <img id="topProfilePic" src="" alt="Profile Picture" />
+  <div class="username" id="topUsername">Username</div>
+</div>
+
+<div class="container">
+  <!-- Sidebar -->
+  <nav class="sidebar" aria-label="Main Navigation">
+    <h2>เมนูหลัก</h2>
+    <button class="nav-btn active" data-tab="feed" aria-selected="true" role="tab" aria-controls="feedContent">ฟีดโพสต์</button>
+    <button class="nav-btn" data-tab="chatWorld" aria-selected="false" role="tab" aria-controls="chatWorldContent">แชทโลก</button>
+    <button class="nav-btn" data-tab="chatPrivate" aria-selected="false" role="tab" aria-controls="chatPrivateContent">แชทส่วนตัว</button>
+    <button class="nav-btn" data-tab="profileSettings" aria-selected="false" role="tab" aria-controls="profileSettingsContent">ตั้งค่ากรอบโปรไฟล์</button>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content" role="main">
+    <!-- Feed tab -->
+    <section id="feedContent" class="content-area" role="tabpanel" tabindex="0" aria-hidden="false">
+      <div class="post-box" aria-label="โพสต์ใหม่">
+        <textarea id="postText" placeholder="เขียนโพสต์ของคุณที่นี่..." aria-multiline="true" aria-label="ข้อความโพสต์"></textarea>
+        <div class="post-actions">
+          <label class="file-input-wrapper" aria-label="เพิ่มรูปภาพ">
+            <span class="btn-file">เพิ่มรูป</span>
+            <input type="file" id="postImageInput" accept="image/*" aria-describedby="postImageDesc" />
+          </label>
+          <button class="post-btn" id="btnPost" aria-label="โพสต์">โพสต์</button>
+        </div>
+        <small id="postImageDesc" class="sr-only">เลือกไฟล์รูปภาพสำหรับโพสต์</small>
+      </div>
+      <div class="posts-list" id="postsList" aria-live="polite" aria-relevant="additions"></div>
+    </section>
+
+    <!-- Chat World tab -->
+    <section id="chatWorldContent" class="content-area" role="tabpanel" tabindex="0" aria-hidden="true" style="display:none;">
+      <div class="chat-window" aria-label="แชทโลก">
+        <div class="chat-header">แชทโลก (Public Chat)</div>
+        <div class="chat-messages" id="chatWorldMessages" aria-live="polite" aria-relevant="additions"></div>
+        <div class="chat-input-area">
+          <input type="text" id="chatWorldInput" placeholder="พิมพ์ข้อความ..." aria-label="ข้อความแชทโลก" />
+          <button id="btnSendWorld" aria-label="ส่งข้อความ">ส่ง</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chat Private tab -->
+    <section id="chatPrivateContent" class="content-area" role="tabpanel" tabindex="0" aria-hidden="true" style="display:none;">
+      <div class="chat-area" aria-label="แชทส่วนตัว">
+        <div class="friends-list" id="friendsList" aria-label="รายชื่อเพื่อน"></div>
+        <div class="chat-window" aria-label="หน้าต่างแชทส่วนตัว">
+          <div class="chat-header" id="chatPrivateHeader">เลือกเพื่อนเพื่อเริ่มแชท</div>
+          <div class="chat-messages" id="chatPrivateMessages" aria-live="polite" aria-relevant="additions"></div>
+          <div class="chat-input-area" id="chatPrivateInputArea" style="display:none;">
+            <input type="text" id="chatPrivateInput" placeholder="พิมพ์ข้อความ..." aria-label="ข้อความแชทส่วนตัว" />
+            <button id="btnSendPrivate" aria-label="ส่งข้อความ">ส่ง</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Profile Settings tab -->
+    <section id="profileSettingsContent" class="content-area" role="tabpanel" tabindex="0" aria-hidden="true" style="display:none;">
+      <div class="settings-area" aria-label="ตั้งค่ากรอบโปรไฟล์">
+        <h3>ตั้งค่ากรอบโปรไฟล์</h3>
+        <div class="profile-frame" id="profileFrame">
+          <img id="profileFramePic" src="" alt="รูปโปรไฟล์" />
+        </div>
+
+        <div class="input-group">
+          <label for="inputUsername">ชื่อผู้ใช้</label>
+          <input type="text" id="inputUsername" placeholder="ตั้งชื่อผู้ใช้ของคุณ" aria-describedby="usernameHelp" />
+          <small id="usernameHelp" style="color:#7c3aed; font-weight:600;">ชื่อผู้ใช้จะแสดงในโพสต์และแชท</small>
+        </div>
+
+        <div class="input-group">
+          <label>เลือกรูปกรอบโปรไฟล์</label>
+          <div class="frame-options" id="frameOptions" role="list">
+            <!-- Frames will be added by JS -->
+          </div>
+        </div>
+
+        <label class="file-input-wrapper" aria-label="เปลี่ยนรูปโปรไฟล์">
+          <span class="btn-file">เปลี่ยนรูปโปรไฟล์</span>
+          <input type="file" id="inputProfilePic" accept="image/*" aria-describedby="profilePicDesc" />
+        </label>
+        <small id="profilePicDesc" class="sr-only">เลือกไฟล์รูปภาพสำหรับโปรไฟล์</small>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  // ======= Data & State =======
+  let posts = [];
+  let currentUser = {
+    username: 'User123',
+    profilePic: '',
+    frame: 0
+  };
+
+  // For chat world (simple array)
+  let chatWorldMessages = [];
+
+  // For chat private (friends)
+  let friends = [
+    { id: 1, name: 'เพื่อนแดง', profilePic: 'https://i.pravatar.cc/48?img=31' },
+    { id: 2, name: 'เพื่อนน้ำเงิน', profilePic: 'https://i.pravatar.cc/48?img=32' },
+    { id: 3, name: 'เพื่อนเขียว', profilePic: 'https://i.pravatar.cc/48?img=33' }
+  ];
+  let currentChatFriendId = null;
+  let privateChats = {}; // { friendId: [{from: 'me'|'friend', text: '', id: Number}] }
+
+  // Profile frames (use background images or colors)
+  const frameStyles = [
+    'radial-gradient(circle at center, #7c3aed 0%, #a78bfa 80%)',
+    'radial-gradient(circle at center, #fbbf24 0%, #f59e0b 90%)',
+    'radial-gradient(circle at center, #ef4444 0%, #b91c1c 90%)',
+    'radial-gradient(circle at center, #3b82f6 0%, #2563eb 90%)',
+    'radial-gradient(circle at center, #10b981 0%, #047857 90%)'
+  ];
+
+  // ======= Initialization =======
+  document.addEventListener('DOMContentLoaded', () => {
+    // Set default profile pic from your uploaded image (replace below with your image base64 or url)
+    // For demo, a sample avatar from pravatar
+    currentUser.profilePic = 'https://i.pravatar.cc/150?img=12'; // Replace with your uploaded picture URL or base64
+    updateProfileUI();
+
+    // Setup frame options
+    const frameOptions = document.getElementById('frameOptions');
+    frameStyles.forEach((style, idx) => {
+      const div = document.createElement('div');
+      div.classList.add('frame-option');
+      div.style.background = style;
+      div.setAttribute('tabindex', '0');
+      div.setAttribute('role', 'button');
+      div.setAttribute('aria-label', `เลือกกรอบโปรไฟล์แบบที่ ${idx+1}`);
+      div.dataset.idx = idx;
+      if (idx === currentUser.frame) div.classList.add('selected');
+      frameOptions.appendChild(div);
+    });
+
+    // Sidebar tab buttons
+    const navButtons = document.querySelectorAll('.nav-btn');
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        switchTab(btn.dataset.tab);
+        navButtons.forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+      });
+    });
+
+    // Post button
+    document.getElementById('btnPost').addEventListener('click', postNew);
+
+    // Post image input change
+    document.getElementById('postImageInput').addEventListener('change', handlePostImage);
+
+    // Profile pic change in settings
+    document.getElementById('inputProfilePic').addEventListener('change', handleProfilePicChange);
+
+    // Username input
+    document.getElementById('inputUsername').value = currentUser.username;
+    document.getElementById('inputUsername').addEventListener('input', e => {
+      currentUser.username = e.target.value.trim() || 'User123';
+      updateProfileUI();
+    });
+
+    // Frame option click
+    frameOptions.addEventListener('click', e => {
+      if (e.target.classList.contains('frame-option')) {
+        selectFrame(parseInt(e.target.dataset.idx));
+      }
+    });
+    frameOptions.addEventListener('keydown', e => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('frame-option')) {
+        e.preventDefault();
+        selectFrame(parseInt(e.target.dataset.idx));
+      }
+    });
+
+    // Load initial friends list
+    renderFriendsList();
+
+    // Chat world send
+    document.getElementById('btnSendWorld').addEventListener('click', sendChatWorld);
+    document.getElementById('chatWorldInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') sendChatWorld();
+    });
+
+    // Chat private send
+    document.getElementById('btnSendPrivate').addEventListener('click', sendChatPrivate);
+    document.getElementById('chatPrivateInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') sendChatPrivate();
+    });
+
+    // Initial tab
+    switchTab('feed');
+  });
+
+  // ======= Tab switch function =======
+  function switchTab(tab) {
+    const tabs = ['feed', 'chatWorld', 'chatPrivate', 'profileSettings'];
+    tabs.forEach(t => {
+      const el = document.getElementById(t + 'Content');
+      if (el) {
+        if (t === tab) {
+          el.style.display = '';
+          el.setAttribute('aria-hidden', 'false');
+          el.focus();
+        } else {
+          el.style.display = 'none';
+          el.setAttribute('aria-hidden', 'true');
+        }
+      }
+    });
+  }
+
+  // ======= Update profile UI =======
+  function updateProfileUI() {
+    // Update top right profile
+    const topPic = document.getElementById('topProfilePic');
+    const topName = document.getElementById('topUsername');
+    topPic.src = currentUser.profilePic;
+    topName.textContent = currentUser.username;
+
+    // Update profile settings picture + frame
+    const profileFramePic = document.getElementById('profileFramePic');
+    profileFramePic.src = currentUser.profilePic;
+    profileFramePic.style.background = frameStyles[currentUser.frame];
+  }
+
+  // ======= Select frame =======
+  function selectFrame(idx) {
+    currentUser.frame = idx;
+    updateProfileUI();
+    // Update selected class
+    const frameOptions = document.querySelectorAll('.frame-option');
+    frameOptions.forEach((el, i) => {
+      if (i === idx) el.classList.add('selected');
+      else el.classList.remove('selected');
+    });
+  }
+
+  // ======= Handle profile pic change =======
+  function handleProfilePicChange(e) {
+    const file = e.target.files[0];
+    if (file && file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        currentUser.profilePic = reader.result;
+        updateProfileUI();
+      };
+      reader.readAsDataURL(file);
+    } else {
+      alert('กรุณาเลือกไฟล์รูปภาพที่ถูกต้อง');
+    }
+    // Reset input
+    e.target.value = '';
+  }
+
+  // ======= Post new =======
+  let postImageData = null;
+  function handlePostImage(e) {
+    const file = e.target.files[0];
+    if (file && file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        postImageData = reader.result;
+      };
+      reader.readAsDataURL(file);
+    } else {
+      alert('กรุณาเลือกไฟล์รูปภาพที่ถูกต้อง');
+    }
+  }
+  function postNew() {
+    const text = document.getElementById('postText').value.trim();
+    if (!text && !postImageData) {
+      alert('กรุณาใส่ข้อความหรือรูปภาพในโพสต์');
+      return;
+    }
+    const newPost = {
+      id: Date.now(),
+      username: currentUser.username,
+      profilePic: currentUser.profilePic,
+      frame: currentUser.frame,
+      text,
+      image: postImageData,
+      timestamp: new Date()
+    };
+    posts.unshift(newPost);
+    renderPosts();
+    // Reset input
+    document.getElementById('postText').value = '';
+    postImageData = null;
+    document.getElementById('postImageInput').value = '';
+  }
+
+  // ======= Render posts =======
+  function renderPosts() {
+    const list = document.getElementById('postsList');
+    list.innerHTML = '';
+    posts.forEach(post => {
+      const postEl = document.createElement('article');
+      postEl.classList.add('post-item');
+      postEl.setAttribute('tabindex', '0');
+      postEl.setAttribute('aria-label', `โพสต์โดย ${post.username}`);
+
+      // Profile pic with frame
+      const profileDiv = document.createElement('div');
+      profileDiv.classList.add('post-profile-pic');
+      profileDiv.style.background = frameStyles[post.frame];
+      const img = document.createElement('img');
+      img.src = post.profilePic;
+      img.alt = `${post.username} รูปโปรไฟล์`;
+      profileDiv.appendChild(img);
+
+      // Content
+      const contentDiv = document.createElement('div');
+      contentDiv.classList.add('post-content');
+
+      const usernameDiv = document.createElement('div');
+      usernameDiv.classList.add('post-username');
+      usernameDiv.textContent = post.username;
+
+      const timeDiv = document.createElement('div');
+      timeDiv.classList.add('post-time');
+      timeDiv.textContent = timeAgo(post.timestamp);
+
+      const textDiv = document.createElement('div');
+      textDiv.classList.add('post-text');
+      textDiv.textContent = post.text;
+
+      contentDiv.appendChild(usernameDiv);
+      contentDiv.appendChild(timeDiv);
+      contentDiv.appendChild(textDiv);
+
+      if (post.image) {
+        const imgEl = document.createElement('img');
+        imgEl.classList.add('post-image');
+        imgEl.src = post.image;
+        imgEl.alt = `รูปภาพในโพสต์ของ ${post.username}`;
+        contentDiv.appendChild(imgEl);
+      }
+
+      postEl.appendChild(profileDiv);
+      postEl.appendChild(contentDiv);
+      list.appendChild(postEl);
+    });
+  }
+
+  // ======= Time ago helper =======
+  function timeAgo(date) {
+    const now = new Date();
+    const diff = (now - date) / 1000; // seconds
+    if (diff < 60) return 'เมื่อสักครู่นี้';
+    if (diff < 3600) return `${Math.floor(diff/60)} นาทีที่แล้ว`;
+    if (diff < 86400) return `${Math.floor(diff/3600)} ชั่วโมงที่แล้ว`;
+    return `${Math.floor(diff/86400)} วันที่แล้ว`;
+  }
+
+  // ======= Render friends list =======
+  function renderFriendsList() {
+    const container = document.getElementById('friendsList');
+    container.innerHTML = '';
+    friends.forEach(friend => {
+      const friendDiv = document.createElement('div');
+      friendDiv.classList.add('friend-item');
+      friendDiv.setAttribute('tabindex', '0');
+      friendDiv.setAttribute('role', 'button');
+      friendDiv.setAttribute('aria-label', `แชทกับ ${friend.name}`);
+      friendDiv.dataset.id = friend.id;
+
+      const img = document.createElement('img');
+      img.src = friend.profilePic;
+      img.alt = friend.name;
+
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = friend.name;
+
+      friendDiv.appendChild(img);
+      friendDiv.appendChild(nameSpan);
+      container.appendChild(friendDiv);
+
+      friendDiv.addEventListener('click', () => openPrivateChat(friend.id));
+      friendDiv.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openPrivateChat(friend.id);
+        }
+      });
+    });
+  }
+
+  // ======= Open private chat =======
+  function openPrivateChat(friendId) {
+    currentChatFriendId = friendId;
+    const friend = friends.find(f => f.id === friendId);
+    document.getElementById('chatPrivateHeader').textContent = `แชทกับ ${friend.name}`;
+    document.getElementById('chatPrivateInputArea').style.display = '';
+    renderPrivateMessages();
+  }
+
+  // ======= Render private messages =======
+  function renderPrivateMessages() {
+    const container = document.getElementById('chatPrivateMessages');
+    container.innerHTML = '';
+    if (!privateChats[currentChatFriendId]) privateChats[currentChatFriendId] = [];
+    const messages = privateChats[currentChatFriendId];
+    messages.forEach(msg => {
+      const msgDiv = document.createElement('div');
+      msgDiv.classList.add('chat-message');
+      msgDiv.classList.add(msg.from === 'me' ? 'sent' : 'received');
+      msgDiv.textContent = msg.text;
+      container.appendChild(msgDiv);
+    });
+    container.scrollTop = container.scrollHeight;
+  }
+
+  // ======= Send chat world =======
+  function sendChatWorld() {
+    const input = document.getElementById('chatWorldInput');
+    const text = input.value.trim();
+    if (!text) return;
+    const message = {
+      id: Date.now(),
+      username: currentUser.username,
+      text,
+      profilePic: currentUser.profilePic,
+      frame: currentUser.frame,
+      timestamp: new Date()
+    };
+    chatWorldMessages.push(message);
+    renderChatWorldMessages();
+    input.value = '';
+  }
+
+  // ======= Render chat world messages =======
+  function renderChatWorldMessages() {
+    const container = document.getElementById('chatWorldMessages');
+    container.innerHTML = '';
+    chatWorldMessages.forEach(msg => {
+      const msgDiv = document.createElement('div');
+      msgDiv.classList.add('chat-message');
+      msgDiv.innerHTML = `
+        <div class="post-profile-pic" style="background: ${frameStyles[msg.frame]}; display:inline-block; width: 30px; height: 30px; border-radius: 50%; overflow: hidden; vertical-align: middle; margin-right: 8px;">
+          <img src="${msg.profilePic}" alt="${msg.username} รูปโปรไฟล์" style="width: 30px; height: 30px; object-fit: cover;" />
+        </div>
+        <strong>${msg.username}</strong>: ${msg.text}
+      `;
+      container.appendChild(msgDiv);
+    });
+    container.scrollTop = container.scrollHeight;
+  }
+
+  // ======= Send private chat =======
+  function sendChatPrivate() {
+    if (!currentChatFriendId) return;
+    const input = document.getElementById('chatPrivateInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    if (!privateChats[currentChatFriendId]) privateChats[currentChatFriendId] = [];
+    privateChats[currentChatFriendId].push({ from: 'me', text, id: Date.now() });
+    renderPrivateMessages();
+    input.value = '';
+  }
+</script>
+
+</body>
+</html>
+
+
+
+
+<!-- กรอบโปรไฟล์ที่มุมบนขวา -->
+<div class="top-right-profile" aria-label="โปรไฟล์ผู้ใช้">
+  <img src="https://i.pinimg.com/originals/09/4e/fd/094efd8a772a5624923b4ecda467ad82.jpg" alt="รูปโปรไฟล์ Soraphat" />
+  <div class="username">Soraphat</div>
+</div>
+
+<!-- ตั้งค่าโปรไฟล์ -->
+<div class="settings">
+  <h3>ตั้งค่าโปรไฟล์</h3>
+  <label for="profilePicInput">เปลี่ยนรูปโปรไฟล์</label>
+  <input type="file" id="profilePicInput" accept="image/*" />
+
+  <label for="usernameInput">เปลี่ยนชื่อผู้ใช้</label>
+  <input type="text" id="usernameInput" placeholder="กรอกชื่อผู้ใช้ใหม่" />
+
+  <label>เลือกกรอบโปรไฟล์</label>
+  <div class="frame-options">
+    <div class="frame-option selected" data-frame="default" tabindex="0" aria-label="">
+      <img src="https://media.discordapp.net/attachments/1426872013850415176/1427978267885047898/image.png?ex=68f0d3e5&is=68ef8265&hm=7452986eeab0730f7c1b444f33309a8fdae1f33905998844eb176e69df1a415c&=&format=webp&quality=lossless" alt="" />
+    </div>
+    <div class="frame-option" data-frame="fire" tabindex="0" aria-label="">
+      <img src="https://media.discordapp.net/attachments/1426872013850415176/1427978268518256743/image.png?ex=68f0d3e5&is=68ef8265&hm=6aa8e121bc83edca82c72f6d8eda799b18cc281fddae8cb67a77f623aee6141d&=&format=webp&quality=lossless" alt="" />
+    </div>
+    <div class="frame-option" data-frame="bat" tabindex="0" aria-label="">
+      <img src="https://media.discordapp.net/attachments/1426872013850415176/1427978268929298526/image.png?ex=68f0d3e5&is=68ef8265&hm=40bdf95cbb7cb00c4798c463f293e9ee58e3c151e9b713b3a0ef32fa8abe920f&=&format=webp&quality=lossless" alt="" />
+    </div>
+    <div class="frame-option" data-frame="chicken" tabindex="0" aria-label="">
+      <img src="https://media.discordapp.net/attachments/1426872013850415176/1427978270195847249/image.png?ex=68f0d3e6&is=68ef8266&hm=bb7a9fae4c62b4fedfb088fecbbe8e2179dabd542fbb21f4850d482e67710258&=&format=webp&quality=lossless" alt="" />
+    </div>
+  </div>
+</div>
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบจดจำผู้ใช้</title>
+  <style>
+    /* สไตล์สำหรับกรอบรูป */
+    .profile-frame {
+      border-radius: 50%;
+      border: 5px solid #fff;
+      padding: 5px;
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+    }
+    /* สไตล์สำหรับกรอบรูปต่าง ๆ */
+    .frame-fire {
+      border-color: red;
+    }
+    .frame-bat {
+      border-color: black;
+    }
+    .frame-bubble {
+      border-color: blue;
+    }
+    /* สไตล์สำหรับแสดงรายชื่อผู้ใช้ */
+    .user-list {
+      list-style-type: none;
+      padding: 0;
+    }
+    .user-list li {
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>ยินดีต้อนรับสู่ระบบจดจำผู้ใช้</h1>
+
+  <!-- ฟอร์มสำหรับเพิ่มผู้ใช้ใหม่ -->
+  <h2>เพิ่มผู้ใช้ใหม่</h2>
+  <form id="addUserForm">
+    <label for="username">ชื่อผู้ใช้:</label>
+    <input type="text" id="username" required><br><br>
+    <label for="profilePic">ลิงก์รูปโปรไฟล์:</label>
+    <input type="url" id="profilePic" required><br><br>
+    <label for="frame">เลือกกรอบรูป:</label>
+    <select id="frame">
+      <option value="fire">ไฟ</option>
+      <option value="bat">ค้างคาว</option>
+      <option value="bubble">ฟองสบู่</option>
+    </select><br><br>
+    <button type="submit">เพิ่มผู้ใช้</button>
+  </form>
+
+  <h2>รายชื่อผู้ใช้</h2>
+  <ul id="userList" class="user-list"></ul>
+
+  <script>
+    // ฟังก์ชันสำหรับโหลดข้อมูลผู้ใช้จาก localStorage
+    function loadUserProfiles() {
+      const users = JSON.parse(localStorage.getItem('userProfiles')) || [];
+      const userList = document.getElementById('userList');
+      userList.innerHTML = ''; // ล้างรายการผู้ใช้เดิม
+
+      users.forEach(user => {
+        const listItem = document.createElement('li');
+        const profilePic = document.createElement('img');
+        profilePic.src = user.profilePic;
+        profilePic.alt = user.username;
+        profilePic.classList.add('profile-frame', `frame-${user.frame}`);
+        const userName = document.createElement('span');
+        userName.textContent = user.username;
+
+        listItem.appendChild(profilePic);
+        listItem.appendChild(userName);
+        userList.appendChild(listItem);
+      });
+    }
+
+    // ฟังก์ชันสำหรับเพิ่มผู้ใช้ใหม่
+    document.getElementById('addUserForm').addEventListener('submit', function(event) {
+      event.preventDefault();
+
+      const username = document.getElementById('username').value;
+      const profilePic = document.getElementById('profilePic').value;
+      const frame = document.getElementById('frame').value;
+
+      const newUser = { username, profilePic, frame };
+      const users = JSON.parse(localStorage.getItem('userProfiles')) || [];
+      users.push(newUser);
+      localStorage.setItem('userProfiles', JSON.stringify(users));
+
+      loadUserProfiles(); // รีเฟรชรายชื่อผู้ใช้
+      this.reset(); // รีเซ็ตฟอร์ม
+    });
+
+    // โหลดข้อมูลผู้ใช้เมื่อโหลดหน้าเว็บ
+    loadUserProfiles();
+  </script>
+</body>
+</html>
